@@ -1,0 +1,1382 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>🚀 ALI-X TERMINAL PRO</title>
+    
+    <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-fontface.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/lucide/0.263.1/umd/lucide.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/apexcharts@3.44.0/dist/apexcharts.min.js"></script>
+    
+    <style>
+        :root {
+            --bg-dark: #0a0b0d;
+            --bg-panel: #131722;
+            --bg-hover: #1c2030;
+            --primary: #fcd535;
+            --accent: #3b82f6;
+            --up: #00d395;
+            --down: #ff5e5e;
+            --text-main: #ffffff;
+            --text-secondary: #848e9c;
+            --border: #2b3139;
+            --radius-md: 10px;
+            --radius-lg: 16px;
+            --transition: 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Vazirmatn', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--bg-dark) 0%, var(--bg-panel) 100%);
+            color: var(--text-main);
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        .loading-screen {
+            position: fixed;
+            inset: 0;
+            background: var(--bg-dark);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            transition: opacity 0.5s;
+        }
+
+        .loading-screen.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid rgba(252, 213, 53, 0.1);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            margin-top: 20px;
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        .header {
+            background: rgba(19, 23, 34, 0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            padding: 15px 20px;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .header-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .logo {
+            background: linear-gradient(90deg, var(--primary) 0%, #f0b90b 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-size: 20px;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .market-stats {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+        }
+
+        .stat-value {
+            font-size: 14px;
+            font-weight: 700;
+            margin-top: 2px;
+        }
+
+        .main-container {
+            padding: 20px;
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        .grid {
+            display: grid;
+            gap: 20px;
+            grid-template-columns: 1fr;
+        }
+
+        @media (min-width: 768px) {
+            .grid {
+                grid-template-columns: 300px 1fr;
+            }
+        }
+
+        @media (min-width: 1200px) {
+            .grid {
+                grid-template-columns: 280px 1fr 320px;
+            }
+        }
+
+        .panel {
+            background: rgba(19, 23, 34, 0.8);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+        }
+
+        .panel-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .panel-title {
+            font-size: 16px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .search-box {
+            position: relative;
+            margin-bottom: 15px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 12px 40px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            color: var(--text-main);
+            font-size: 14px;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-secondary);
+        }
+
+        .tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 15px;
+            overflow-x: auto;
+        }
+
+        .tab {
+            padding: 8px 16px;
+            background: transparent;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            color: var(--text-secondary);
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            white-space: nowrap;
+        }
+
+        .tab.active {
+            background: var(--primary);
+            color: var(--bg-dark);
+            border-color: var(--primary);
+        }
+
+        .coin-list {
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .coin-item {
+            display: grid;
+            grid-template-columns: auto 1fr auto;
+            gap: 12px;
+            padding: 12px;
+            cursor: pointer;
+            border-radius: var(--radius-md);
+            transition: var(--transition);
+            align-items: center;
+        }
+
+        .coin-item:hover {
+            background: var(--bg-hover);
+        }
+
+        .coin-item.active {
+            background: rgba(252, 213, 53, 0.1);
+            border-right: 3px solid var(--primary);
+        }
+
+        .coin-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 16px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .coin-info {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .coin-symbol {
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .coin-name {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .coin-price {
+            text-align: left;
+        }
+
+        .coin-price-value {
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .coin-change {
+            font-size: 12px;
+            font-weight: 600;
+            padding: 2px 8px;
+            border-radius: 4px;
+        }
+
+        .coin-change.up {
+            color: var(--up);
+            background: rgba(0, 211, 149, 0.1);
+        }
+
+        .coin-change.down {
+            color: var(--down);
+            background: rgba(255, 94, 94, 0.1);
+        }
+
+        .chart-container {
+            min-height: 400px;
+            position: relative;
+        }
+
+        .chart-header {
+            margin-bottom: 20px;
+        }
+
+        .pair-info {
+            margin-bottom: 15px;
+        }
+
+        .pair-name {
+            font-size: 24px;
+            font-weight: 800;
+            margin-bottom: 10px;
+        }
+
+        .pair-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 15px;
+        }
+
+        .pair-stat {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .pair-stat-label {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .pair-stat-value {
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .timeframe-controls {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+        }
+
+        .timeframe-btn {
+            padding: 8px 16px;
+            background: transparent;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            color: var(--text-secondary);
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .timeframe-btn.active {
+            background: var(--primary);
+            color: var(--bg-dark);
+            border-color: var(--primary);
+        }
+
+        .ai-signal {
+            text-align: center;
+            padding: 30px 20px;
+        }
+
+        .signal-level {
+            font-size: 32px;
+            font-weight: 900;
+            margin-bottom: 15px;
+        }
+
+        .signal-confidence {
+            display: inline-block;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        .signal-buy {
+            color: var(--up);
+            background: rgba(0, 211, 149, 0.2);
+        }
+
+        .signal-sell {
+            color: var(--down);
+            background: rgba(255, 94, 94, 0.2);
+        }
+
+        .signal-neutral {
+            color: var(--accent);
+            background: rgba(59, 130, 246, 0.2);
+        }
+
+        .confidence-bar {
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 15px 0;
+        }
+
+        .confidence-fill {
+            height: 100%;
+            transition: width 1s ease;
+            border-radius: 4px;
+        }
+
+        .signal-reason {
+            color: var(--text-secondary);
+            font-size: 14px;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .technical-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 15px;
+        }
+
+        .tech-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: var(--radius-md);
+            padding: 15px;
+        }
+
+        .tech-label {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+
+        .tech-value {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .tech-status {
+            font-size: 11px;
+            font-weight: 600;
+            padding: 3px 8px;
+            border-radius: 10px;
+            display: inline-block;
+        }
+
+        .status-bullish {
+            background: rgba(0, 211, 149, 0.2);
+            color: var(--up);
+        }
+
+        .status-bearish {
+            background: rgba(255, 94, 94, 0.2);
+            color: var(--down);
+        }
+
+        .status-neutral {
+            background: rgba(59, 130, 246, 0.2);
+            color: var(--accent);
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: var(--radius-md);
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            justify-content: center;
+        }
+
+        .btn-primary {
+            background: linear-gradient(90deg, var(--primary) 0%, #f0b90b 100%);
+            color: var(--bg-dark);
+            width: 100%;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(252, 213, 53, 0.3);
+        }
+
+        .error-message {
+            background: rgba(255, 94, 94, 0.1);
+            border: 1px solid var(--down);
+            border-radius: var(--radius-md);
+            padding: 15px;
+            color: var(--down);
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .footer {
+            background: rgba(10, 11, 13, 0.95);
+            border-top: 1px solid var(--border);
+            padding: 15px 20px;
+            margin-top: 40px;
+            text-align: center;
+        }
+
+        .footer-content {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--up);
+            box-shadow: 0 0 10px var(--up);
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 4px;
+        }
+
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .market-stats {
+                width: 100%;
+                justify-content: space-between;
+            }
+
+            .pair-name {
+                font-size: 20px;
+            }
+
+            .pair-stat-value {
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="loading-screen" id="loadingScreen">
+        <div class="loading-spinner"></div>
+        <div class="loading-text">در حال بارگذاری داده‌های بازار...</div>
+    </div>
+
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <i class="fas fa-chart-line"></i>
+                ALI-X TERMINAL PRO
+            </div>
+            
+            <div class="market-stats">
+                <div class="stat">
+                    <div class="stat-label">Market Cap</div>
+                    <div class="stat-value" id="totalMarketCap">...</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-label">24h Volume</div>
+                    <div class="stat-value" id="totalVolume">...</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-label">BTC Dom</div>
+                    <div class="stat-value" id="btcDominance">...</div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="main-container">
+        <div class="grid">
+            <!-- Sidebar -->
+            <aside class="sidebar">
+                <div class="panel">
+                    <div class="search-box">
+                        <i class="fas fa-search search-icon"></i>
+                        <input type="text" id="searchInput" placeholder="جستجوی ارز...">
+                    </div>
+                    
+                    <div class="tabs">
+                        <button class="tab active" onclick="app.changeTab('all')">همه</button>
+                        <button class="tab" onclick="app.changeTab('gainers')">برترین‌ها</button>
+                        <button class="tab" onclick="app.changeTab('losers')">ضعیف‌ترین</button>
+                    </div>
+                    
+                    <div class="coin-list" id="coinList">
+                        <!-- Coins will be loaded here -->
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Main Chart -->
+            <main class="main-panel">
+                <div class="panel">
+                    <div class="chart-header">
+                        <div class="pair-info">
+                            <div class="pair-name" id="currentPair">BTC/USDT</div>
+                            <div class="pair-stats">
+                                <div class="pair-stat">
+                                    <div class="pair-stat-label">قیمت فعلی</div>
+                                    <div class="pair-stat-value" id="currentPrice">$0</div>
+                                </div>
+                                <div class="pair-stat">
+                                    <div class="pair-stat-label">تغییرات 24h</div>
+                                    <div class="pair-stat-value" id="priceChange">0%</div>
+                                </div>
+                                <div class="pair-stat">
+                                    <div class="pair-stat-label">بالاترین 24h</div>
+                                    <div class="pair-stat-value" id="high24h">$0</div>
+                                </div>
+                                <div class="pair-stat">
+                                    <div class="pair-stat-label">پایین‌ترین 24h</div>
+                                    <div class="pair-stat-value" id="low24h">$0</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="timeframe-controls">
+                            <button class="timeframe-btn active" onclick="app.changeTimeframe('1h')">1H</button>
+                            <button class="timeframe-btn" onclick="app.changeTimeframe('4h')">4H</button>
+                            <button class="timeframe-btn" onclick="app.changeTimeframe('1d')">1D</button>
+                            <button class="timeframe-btn" onclick="app.changeTimeframe('1w')">1W</button>
+                        </div>
+                    </div>
+
+                    <div class="chart-container">
+                        <div id="mainChart"></div>
+                    </div>
+                </div>
+            </main>
+
+            <!-- Analysis Panel -->
+            <aside class="analysis-panel">
+                <div class="panel">
+                    <div class="panel-header">
+                        <div class="panel-title">
+                            <i class="fas fa-brain"></i>
+                            سیگنال هوشمند
+                        </div>
+                    </div>
+
+                    <div class="ai-signal">
+                        <div class="signal-level" id="signalLevel">در حال تحلیل...</div>
+                        <div class="signal-confidence signal-neutral" id="signalConfidence">0%</div>
+                        
+                        <div class="confidence-bar">
+                            <div class="confidence-fill" id="confidenceFill"></div>
+                        </div>
+                        
+                        <div class="signal-reason" id="signalReason">
+                            در حال تحلیل تکنیکال و بررسی شاخص‌ها...
+                        </div>
+                        
+                        <button class="btn btn-primary" onclick="app.refreshAnalysis()">
+                            <i class="fas fa-sync-alt"></i>
+                            تحلیل مجدد
+                        </button>
+                    </div>
+                </div>
+
+                <div class="panel" style="margin-top: 20px;">
+                    <div class="panel-header">
+                        <div class="panel-title">
+                            <i class="fas fa-chart-bar"></i>
+                            شاخص‌های تکنیکال
+                        </div>
+                    </div>
+
+                    <div class="technical-grid">
+                        <div class="tech-card">
+                            <div class="tech-label">RSI (14)</div>
+                            <div class="tech-value" id="rsiValue">0</div>
+                            <span class="tech-status status-neutral" id="rsiStatus">خنثی</span>
+                        </div>
+
+                        <div class="tech-card">
+                            <div class="tech-label">MACD</div>
+                            <div class="tech-value" id="macdValue">0</div>
+                            <span class="tech-status status-neutral" id="macdStatus">خنثی</span>
+                        </div>
+
+                        <div class="tech-card">
+                            <div class="tech-label">Volume</div>
+                            <div class="tech-value" id="volumeValue">0</div>
+                            <span class="tech-status status-neutral" id="volumeStatus">متوسط</span>
+                        </div>
+
+                        <div class="tech-card">
+                            <div class="tech-label">Trend</div>
+                            <div class="tech-value" id="trendValue">--</div>
+                            <span class="tech-status status-neutral" id="trendStatus">خنثی</span>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="status-indicator">
+                <span class="status-dot"></span>
+                <span>سرور متصل</span>
+            </div>
+            <div>
+                آخرین بروزرسانی: <span id="lastUpdate">هم‌اکنون</span>
+            </div>
+            <div style="color: var(--primary); font-weight: 700;">
+                <i class="fas fa-code"></i>
+                ساخته شده توسط ALI
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        class TradingEngine {
+            calculateRSI(prices, period = 14) {
+                if (!prices || prices.length < period + 1) return 50;
+                
+                let gains = 0, losses = 0;
+                
+                for (let i = prices.length - period; i < prices.length; i++) {
+                    const change = prices[i] - prices[i - 1];
+                    if (change > 0) gains += change;
+                    else losses -= change;
+                }
+                
+                const avgGain = gains / period;
+                const avgLoss = losses / period || 1;
+                const rs = avgGain / avgLoss;
+                return 100 - (100 / (1 + rs));
+            }
+
+            calculateSMA(data, period) {
+                if (!data || data.length < period) return 0;
+                const slice = data.slice(-period);
+                return slice.reduce((a, b) => a + b, 0) / period;
+            }
+
+            calculateEMA(data, period) {
+                if (!data || data.length < period) return 0;
+                const k = 2 / (period + 1);
+                let ema = data[0];
+                for (let i = 1; i < data.length; i++) {
+                    ema = data[i] * k + ema * (1 - k);
+                }
+                return ema;
+            }
+
+            calculateMACD(prices) {
+                if (!prices || prices.length < 26) return { histogram: 0, trend: 'neutral' };
+                
+                const ema12 = this.calculateEMA(prices.slice(-26), 12);
+                const ema26 = this.calculateEMA(prices.slice(-26), 26);
+                const macd = ema12 - ema26;
+                
+                return {
+                    histogram: macd,
+                    trend: macd > 0 ? 'bullish' : 'bearish'
+                };
+            }
+
+            generateSignal(price, rsi, macd, volume) {
+                let signal = 'HOLD';
+                let confidence = 50;
+                let reason = 'بازار در حال تثبیت است.';
+                
+                // Strong Buy
+                if (rsi < 30 && macd.histogram > 0) {
+                    signal = 'STRONG BUY 🚀';
+                    confidence = 85;
+                    reason = 'RSI در ناحیه اشباع فروش و MACD مثبت - فرصت خرید عالی!';
+                }
+                // Buy
+                else if (rsi < 50 && macd.trend === 'bullish') {
+                    signal = 'BUY 📈';
+                    confidence = 70;
+                    reason = 'روند صعودی با شاخص‌های مثبت - فرصت خرید مناسب';
+                }
+                // Strong Sell
+                else if (rsi > 70 && macd.histogram < 0) {
+                    signal = 'STRONG SELL 📉';
+                    confidence = 80;
+                    reason = 'RSI در ناحیه اشباع خرید و MACD منفی - توصیه به فروش';
+                }
+                // Sell
+                else if (rsi > 60 && macd.trend === 'bearish') {
+                    signal = 'SELL ⚠️';
+                    confidence = 65;
+                    reason = 'روند نزولی با فشار فروش - احتمال کاهش قیمت';
+                }
+                else {
+                    signal = 'HOLD ⚖️';
+                    confidence = 50;
+                    reason = 'بازار در محدوده خنثی - صبر برای سیگنال بهتر';
+                }
+
+                return { signal, confidence, reason };
+            }
+        }
+
+        class CryptoTerminal {
+            constructor() {
+                this.engine = new TradingEngine();
+                this.currentCoin = null;
+                this.coins = [];
+                this.chart = null;
+                this.timeframe = '1d';
+                this.currentTab = 'all';
+                this.isLoading = false;
+                
+                this.init();
+            }
+
+            async init() {
+                try {
+                    await this.loadMarketData();
+                    await this.loadGlobalStats();
+                    this.setupEventListeners();
+                    this.startAutoRefresh();
+                    this.hideLoading();
+                } catch (error) {
+                    console.error('Init error:', error);
+                    this.showError('خطا در بارگذاری داده‌ها');
+                    this.hideLoading();
+                }
+            }
+
+            hideLoading() {
+                const loader = document.getElementById('loadingScreen');
+                if (loader) {
+                    loader.classList.add('hidden');
+                    setTimeout(() => loader.remove(), 500);
+                }
+            }
+
+            showError(message) {
+                console.error(message);
+            }
+
+            async loadMarketData() {
+                try {
+                    // Use CoinGecko free API
+                    const response = await fetch(
+                        'https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=30&page=1&sparkline=false',
+                        { method: 'GET' }
+                    );
+                    
+                    if (!response.ok) throw new Error('API Error');
+                    
+                    const data = await response.json();
+                    
+                    this.coins = data.map(coin => ({
+                        id: coin.id,
+                        symbol: coin.symbol.toUpperCase(),
+                        name: coin.name,
+                        current_price: coin.current_price,
+                        price_change_percentage_24h: coin.price_change_percentage_24h,
+                        total_volume: coin.total_volume,
+                        high_24h: coin.high_24h,
+                        low_24h: coin.low_24h,
+                        market_cap: coin.market_cap,
+                        image: coin.image
+                    }));
+                    
+                    this.renderCoinList();
+                    
+                    if (this.coins.length > 0 && !this.currentCoin) {
+                        await this.selectCoin(this.coins[0]);
+                    }
+                    
+                } catch (error) {
+                    console.error('Market data error:', error);
+                    this.loadFallbackData();
+                }
+            }
+
+            async loadGlobalStats() {
+                try {
+                    const response = await fetch('https://api.coingecko.com/api/v3/global');
+                    const data = await response.json();
+                    
+                    if (data.data) {
+                        const formatNum = (num) => {
+                            if (num >= 1e12) return `$${(num / 1e12).toFixed(2)}T`;
+                            if (num >= 1e9) return `$${(num / 1e9).toFixed(2)}B`;
+                            if (num >= 1e6) return `$${(num / 1e6).toFixed(2)}M`;
+                            return `$${num.toFixed(0)}`;
+                        };
+                        
+                        document.getElementById('totalMarketCap').textContent = 
+                            formatNum(data.data.total_market_cap.usd);
+                        document.getElementById('totalVolume').textContent = 
+                            formatNum(data.data.total_volume.usd);
+                        document.getElementById('btcDominance').textContent = 
+                            `${data.data.market_cap_percentage.btc.toFixed(1)}%`;
+                    }
+                } catch (error) {
+                    console.log('Global stats fallback');
+                    document.getElementById('totalMarketCap').textContent = '$2.5T';
+                    document.getElementById('totalVolume').textContent = '$125B';
+                    document.getElementById('btcDominance').textContent = '52%';
+                }
+            }
+
+            async selectCoin(coin) {
+                if (this.isLoading) return;
+                this.isLoading = true;
+                
+                this.currentCoin = coin;
+                
+                // Update active state
+                document.querySelectorAll('.coin-item').forEach(item => {
+                    item.classList.remove('active');
+                });
+                event?.target?.closest('.coin-item')?.classList.add('active');
+                
+                this.updateCoinDisplay();
+                await this.loadCoinHistory(coin);
+                
+                this.isLoading = false;
+            }
+
+            async loadCoinHistory(coin) {
+                try {
+                    // Get historical data
+                    const days = this.timeframe === '1h' ? 1 : 
+                                this.timeframe === '4h' ? 7 : 
+                                this.timeframe === '1w' ? 30 : 90;
+                    
+                    const response = await fetch(
+                        `https://api.coingecko.com/api/v3/coins/${coin.id}/market_chart?vs_currency=usd&days=${days}`
+                    );
+                    
+                    if (!response.ok) throw new Error('Chart data error');
+                    
+                    const data = await response.json();
+                    
+                    if (data.prices) {
+                        this.renderChart(data.prices);
+                        this.generateAnalysis(data.prices);
+                    }
+                    
+                } catch (error) {
+                    console.error('Coin history error:', error);
+                    this.renderDemoChart();
+                }
+            }
+
+            renderChart(priceData) {
+                if (!priceData || priceData.length === 0) {
+                    this.renderDemoChart();
+                    return;
+                }
+
+                const chartData = priceData.map(([timestamp, price]) => ({
+                    x: timestamp,
+                    y: price
+                }));
+
+                const options = {
+                    series: [{
+                        name: `${this.currentCoin.symbol}/USD`,
+                        data: chartData
+                    }],
+                    chart: {
+                        type: 'area',
+                        height: 400,
+                        background: 'transparent',
+                        toolbar: {
+                            show: true,
+                            tools: {
+                                download: true,
+                                zoom: true,
+                                zoomin: true,
+                                zoomout: true,
+                                pan: true,
+                                reset: true
+                            }
+                        },
+                        animations: {
+                            enabled: true,
+                            speed: 800
+                        }
+                    },
+                    theme: { mode: 'dark' },
+                    stroke: {
+                        curve: 'smooth',
+                        width: 2,
+                        colors: ['#fcd535']
+                    },
+                    fill: {
+                        type: 'gradient',
+                        gradient: {
+                            shadeIntensity: 1,
+                            opacityFrom: 0.7,
+                            opacityTo: 0.1,
+                            stops: [0, 90, 100],
+                            colorStops: [
+                                { offset: 0, color: '#fcd535', opacity: 0.4 },
+                                { offset: 100, color: '#fcd535', opacity: 0 }
+                            ]
+                        }
+                    },
+                    dataLabels: { enabled: false },
+                    xaxis: {
+                        type: 'datetime',
+                        labels: {
+                            style: { colors: '#848e9c' },
+                            datetimeFormatter: {
+                                year: 'yyyy',
+                                month: 'MMM yyyy',
+                                day: 'dd MMM',
+                                hour: 'HH:mm'
+                            }
+                        }
+                    },
+                    yaxis: {
+                        labels: {
+                            style: { colors: '#848e9c' },
+                            formatter: (val) => `$${val.toLocaleString()}`
+                        },
+                        opposite: true
+                    },
+                    grid: {
+                        borderColor: '#2b3139',
+                        strokeDashArray: 4
+                    },
+                    tooltip: {
+                        theme: 'dark',
+                        x: { format: 'dd MMM yyyy HH:mm' },
+                        y: {
+                            formatter: (val) => `$${val.toLocaleString(undefined, {
+                                minimumFractionDigits: 2,
+                                maximumFractionDigits: 2
+                            })}`
+                        }
+                    }
+                };
+
+                if (this.chart) {
+                    this.chart.destroy();
+                }
+
+                this.chart = new ApexCharts(document.querySelector("#mainChart"), options);
+                this.chart.render();
+            }
+
+            renderDemoChart() {
+                const demoData = [];
+                const now = Date.now();
+                const basePrice = this.currentCoin?.current_price || 50000;
+                
+                for (let i = 100; i >= 0; i--) {
+                    demoData.push({
+                        x: now - (i * 3600000),
+                        y: basePrice * (0.95 + Math.random() * 0.1)
+                    });
+                }
+                
+                this.renderChart(demoData.map(d => [d.x, d.y]));
+            }
+
+            updateCoinDisplay() {
+                if (!this.currentCoin) return;
+                
+                const coin = this.currentCoin;
+                const change = coin.price_change_percentage_24h || 0;
+                
+                document.getElementById('currentPair').textContent = `${coin.symbol}/USD`;
+                document.getElementById('currentPrice').textContent = 
+                    `$${coin.current_price.toLocaleString(undefined, {
+                        minimumFractionDigits: 2,
+                        maximumFractionDigits: 2
+                    })}`;
+                
+                const changeEl = document.getElementById('priceChange');
+                changeEl.textContent = `${change >= 0 ? '+' : ''}${change.toFixed(2)}%`;
+                changeEl.style.color = change >= 0 ? 'var(--up)' : 'var(--down)';
+                
+                document.getElementById('high24h').textContent = 
+                    `$${coin.high_24h?.toLocaleString() || '0'}`;
+                document.getElementById('low24h').textContent = 
+                    `$${coin.low_24h?.toLocaleString() || '0'}`;
+            }
+
+            generateAnalysis(priceData) {
+                if (!priceData || priceData.length < 30) {
+                    this.showDemoAnalysis();
+                    return;
+                }
+
+                const prices = priceData.map(p => Array.isArray(p) ? p[1] : p.y || p);
+                
+                // Calculate indicators
+                const rsi = this.engine.calculateRSI(prices);
+                const macd = this.engine.calculateMACD(prices);
+                const currentPrice = prices[prices.length - 1];
+                const volume = this.currentCoin.total_volume || 0;
+                
+                // Update technical indicators
+                document.getElementById('rsiValue').textContent = rsi.toFixed(1);
+                const rsiStatus = rsi > 70 ? 'اشباع خرید' : rsi < 30 ? 'اشباع فروش' : 'خنثی';
+                const rsiClass = rsi > 70 ? 'status-bearish' : rsi < 30 ? 'status-bullish' : 'status-neutral';
+                document.getElementById('rsiStatus').textContent = rsiStatus;
+                document.getElementById('rsiStatus').className = `tech-status ${rsiClass}`;
+                
+                document.getElementById('macdValue').textContent = macd.histogram.toFixed(2);
+                const macdStatus = macd.trend === 'bullish' ? 'صعودی' : 'نزولی';
+                const macdClass = macd.trend === 'bullish' ? 'status-bullish' : 'status-bearish';
+                document.getElementById('macdStatus').textContent = macdStatus;
+                document.getElementById('macdStatus').className = `tech-status ${macdClass}`;
+                
+                const formatVol = (v) => {
+                    if (v >= 1e9) return `$${(v / 1e9).toFixed(1)}B`;
+                    if (v >= 1e6) return `$${(v / 1e6).toFixed(1)}M`;
+                    return `$${v.toFixed(0)}`;
+                };
+                document.getElementById('volumeValue').textContent = formatVol(volume);
+                document.getElementById('volumeStatus').textContent = 
+                    volume > 1e9 ? 'بالا' : volume > 1e6 ? 'متوسط' : 'پایین';
+                
+                // Calculate trend
+                const sma20 = this.engine.calculateSMA(prices, 20);
+                const trend = currentPrice > sma20 ? 'صعودی' : 'نزولی';
+                const trendClass = currentPrice > sma20 ? 'status-bullish' : 'status-bearish';
+                document.getElementById('trendValue').textContent = trend;
+                document.getElementById('trendStatus').textContent = trend;
+                document.getElementById('trendStatus').className = `tech-status ${trendClass}`;
+                
+                // Generate signal
+                const signal = this.engine.generateSignal(currentPrice, rsi, macd, volume);
+                this.updateSignalDisplay(signal);
+            }
+
+            showDemoAnalysis() {
+                const rsi = 50 + (Math.random() * 30 - 15);
+                document.getElementById('rsiValue').textContent = rsi.toFixed(1);
+                document.getElementById('rsiStatus').textContent = 'خنثی';
+                
+                document.getElementById('macdValue').textContent = '0.00';
+                document.getElementById('macdStatus').textContent = 'خنثی';
+                
+                document.getElementById('volumeValue').textContent = '$1.2B';
+                document.getElementById('volumeStatus').textContent = 'متوسط';
+                
+                document.getElementById('trendValue').textContent = 'خنثی';
+                document.getElementById('trendStatus').textContent = 'خنثی';
+                
+                this.updateSignalDisplay({
+                    signal: 'HOLD ⚖️',
+                    confidence: 50,
+                    reason: 'در حال بارگذاری داده‌ها...'
+                });
+            }
+
+            updateSignalDisplay(signal) {
+                const { signal: sig, confidence, reason } = signal;
+                
+                let signalClass = 'signal-neutral';
+                let barColor = 'var(--accent)';
+                
+                if (sig.includes('BUY')) {
+                    signalClass = 'signal-buy';
+                    barColor = 'var(--up)';
+                } else if (sig.includes('SELL')) {
+                    signalClass = 'signal-sell';
+                    barColor = 'var(--down)';
+                }
+                
+                document.getElementById('signalLevel').textContent = sig;
+                document.getElementById('signalConfidence').textContent = `اطمینان: ${confidence}%`;
+                document.getElementById('signalConfidence').className = `signal-confidence ${signalClass}`;
+                document.getElementById('signalReason').textContent = reason;
+                
+                const fill = document.getElementById('confidenceFill');
+                fill.style.width = `${confidence}%`;
+                fill.style.background = barColor;
+            }
+
+            renderCoinList() {
+                const container = document.getElementById('coinList');
+                if (!container) return;
+                
+                container.innerHTML = '';
+                
+                let filteredCoins = [...this.coins];
+                
+                // Apply filters
+                if (this.currentTab === 'gainers') {
+                    filteredCoins.sort((a, b) => 
+                        (b.price_change_percentage_24h || 0) - (a.price_change_percentage_24h || 0)
+                    );
+                } else if (this.currentTab === 'losers') {
+                    filteredCoins.sort((a, b) => 
+                        (a.price_change_percentage_24h || 0) - (b.price_change_percentage_24h || 0)
+                    );
+                }
+                
+                filteredCoins.forEach(coin => {
+                    const isActive = this.currentCoin && this.currentCoin.id === coin.id;
+                    const change = coin.price_change_percentage_24h || 0;
+                    const changeClass = change >= 0 ? 'up' : 'down';
+                    
+                    const item = document.createElement('div');
+                    item.className = `coin-item ${isActive ? 'active' : ''}`;
+                    item.onclick = () => this.selectCoin(coin);
+                    
+                    item.innerHTML = `
+                        <div class="coin-icon">
+                            ${coin.symbol.substring(0, 2)}
+                        </div>
+                        <div class="coin-info">
+                            <div class="coin-symbol">${coin.symbol}</div>
+                            <div class="coin-name">${coin.name}</div>
+                        </div>
+                        <div class="coin-price">
+                            <div class="coin-price-value">
+                                $${coin.current_price.toLocaleString(undefined, {
+                                    minimumFractionDigits: 2,
+                                    maximumFractionDigits: 2
+                                })}
+                            </div>
+                            <div class="coin-change ${changeClass}">
+                                ${change >= 0 ? '+' : ''}${change.toFixed(2)}%
+                            </div>
+                        </div>
+                    `;
+                    
+                    container.appendChild(item);
+                });
+            }
+
+            setupEventListeners() {
+                // Search
+                const searchInput = document.getElementById('searchInput');
+                if (searchInput) {
+                    searchInput.addEventListener('input', (e) => {
+                        const term = e.target.value.toLowerCase();
+                        document.querySelectorAll('.coin-item').forEach(item => {
+                            const text = item.textContent.toLowerCase();
+                            item.style.display = text.includes(term) ? 'grid' : 'none';
+                        });
+                    });
+                }
+
+                // Timeframe buttons
+                document.querySelectorAll('.timeframe-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        document.querySelectorAll('.timeframe-btn').forEach(b => 
+                            b.classList.remove('active'));
+                        e.target.classList.add('active');
+                        
+                        const tf = e.target.textContent.toLowerCase();
+                        this.timeframe = tf;
+                        
+                        if (this.currentCoin) {
+                            this.loadCoinHistory(this.currentCoin);
+                        }
+                    });
+                });
+            }
+
+            startAutoRefresh() {
+                setInterval(() => {
+                    this.loadGlobalStats();
+                    if (this.currentCoin && !this.isLoading) {
+                        this.loadCoinHistory(this.currentCoin);
+                    }
+                }, 60000); // Refresh every minute
+
+                setInterval(() => {
+                    document.getElementById('lastUpdate').textContent = 'هم‌اکنون';
+                }, 5000);
+            }
+
+            changeTab(tab) {
+                this.currentTab = tab;
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                event.target.classList.add('active');
+                this.renderCoinList();
+            }
+
+            changeTimeframe(tf) {
+                this.timeframe = tf;
+                if (this.currentCoin) {
+                    this.loadCoinHistory(this.currentCoin);
+                }
+            }
+
+            refreshAnalysis() {
+                if (this.currentCoin) {
+                    this.loadCoinHistory(this.currentCoin);
+                }
+            }
+
+            loadFallbackData() {
+                this.coins = [
+                    {
+                        id: 'bitcoin',
+                        symbol: 'BTC',
+                        name: 'Bitcoin',
+                        current_price: 68421.50,
+                        price_change_percentage_24h: 3.24,
+                        total_volume: 32456789012,
+                        high_24h: 69120,
+                        low_24h: 65890
+                    },
+                    {
+                        id: 'ethereum',
+                        symbol: 'ETH',
+                        name: 'Ethereum',
+                        current_price: 3500.42,
+                        price_change_percentage_24h: 2.15,
+                        total_volume: 15432987654,
+                        high_24h: 3550,
+                        low_24h: 3400
+                    }
+                ];
+                
+                this.renderCoinList();
+                if (this.coins.length > 0) {
+                    this.selectCoin(this.coins[0]);
+                }
+            }
+        }
+
+        // Initialize app
+        let app;
+        document.addEventListener('DOMContentLoaded', () => {
+            app = new CryptoTerminal();
+            window.app = app;
+        });
+    </script>
+</body>
+                          </html>
